@@ -1,0 +1,3 @@
+@echo off
+python "%~dp0split_pdf.py" %1
+pause
