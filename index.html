@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>毎日5分 理科の勉強</title>
+  <style>
+    :root {
+      --primary: #1e293b;
+      --primary-accent: #3b82f6;
+      --accent: #f59e0b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding: 20px;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border-top: 6px solid var(--primary);
+    }
+    header h1 { font-size: 1.5rem; color: var(--primary); margin-bottom: 4px; }
+    header p { font-size: 0.9rem; color: var(--muted); }
+    .today-badge {
+      display: inline-block;
+      margin-top: 10px;
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: bold;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* 曜日別5桁パスコード＆ご褒美画像エリア */
+    .vault-box {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      padding: 22px 16px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+      border: 1px solid #334155;
+    }
+    .vault-box h2 { font-size: 1.05rem; color: #fbbf24; margin-bottom: 6px; }
+    .vault-desc { font-size: 0.82rem; color: #cbd5e1; margin-bottom: 16px; }
+
+    .day-vault-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-width: 440px;
+      margin: 0 auto 16px;
+    }
+    .day-vault-col {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 4px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .day-vault-col.cleared {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+    .day-pill {
+      font-size: 0.72rem;
+      font-weight: bold;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+    }
+    .day-vault-col.cleared .day-pill {
+      background: #fbbf24;
+      color: #0f172a;
+    }
+    .revealed-num {
+      width: 42px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: monospace;
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: #64748b;
+    }
+    .day-vault-col.cleared .revealed-num {
+      background: #ffffff;
+      color: #0f172a;
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+    }
+    .pin-digit-input {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      border: 2px solid #475569;
+      background: #0f172a;
+      color: #fbbf24;
+      font-size: 1.25rem;
+      font-family: monospace;
+      font-weight: bold;
+      text-align: center;
+      outline: none;
+    }
+    .pin-digit-input:focus {
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+    }
+    .pin-label-mini { font-size: 0.65rem; color: #94a3b8; line-height: 1; }
+
+    .btn-unlock {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+    .btn-unlock:hover { opacity: 0.92; }
+
+    /* ご褒美画像表示エリア */
+    .reward-reveal {
+      margin-top: 18px;
+      padding: 16px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      animation: fadeIn 0.4s ease;
+    }
+    .reward-reveal img {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      margin: 10px 0;
+      border: 2px solid #fbbf24;
+    }
+    .btn-download {
+      display: inline-block;
+      margin-top: 6px;
+      background: #10b981;
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 0.85rem;
+    }
+
+    /* セクション見出し */
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin: 28px 0 12px;
+      padding-left: 10px;
+      border-left: 4px solid var(--primary);
+    }
+
+    /* 問題カード */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .card.is-today {
+      border: 2px solid var(--primary-accent);
+      background: #f0f7ff;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .card-date { font-weight: bold; font-size: 0.95rem; }
+    .status-tag {
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .tag-today { background: var(--primary-accent); color: #fff; }
+    .tag-future { background: #e2e8f0; color: #475569; }
+    .tag-closed { background: #fee2e2; color: #b91c1c; }
+    .tag-cleared { background: var(--success); color: #fff; }
+
+    .card-title { font-size: 1.05rem; font-weight: bold; margin-bottom: 12px; }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary-accent); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* パスコード入力エリア（1桁数字用） */
+    .pass-area {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pass-area input {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      width: 150px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .btn-check {
+      background: var(--primary);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* モーダル（おめでとうポップアップ） */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-content {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .modal-title { font-size: 1.3rem; font-weight: bold; color: #1e293b; margin-bottom: 8px; }
+    .modal-subtitle { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+    .modal-img { max-width: 100%; border-radius: 12px; margin-bottom: 16px; border: 3px solid #fbbf24; }
+    .modal-close-btn {
+      background: var(--primary-accent);
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* バックナンバー */
+    .archive-list { display: flex; flex-direction: column; gap: 10px; }
+    .archive-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .archive-meta { font-size: 0.8rem; color: var(--muted); }
+    .archive-title { font-weight: bold; font-size: 0.95rem; }
+    .btn-archive {
+      background: #f1f5f9;
+      color: var(--primary);
+      border: 1px solid #cbd5e1;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+    }
+    .empty-msg { color: var(--muted); font-size: 0.9rem; padding: 12px; }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🐈‍⬛ 毎日5分 理科の勉強</h1>
+    <p>1日1問クリアして数字を集め、今週の「黒猫×化学アート」を手に入れよう！</p>
+    <div class="today-badge" id="todayDisplay">読み込み中...</div>
+  </header>
+
+  <section class="vault-box">
+    <h2 id="weekThemeTitle">🔮 今週のシークレットコード</h2>
+    <p class="vault-desc">月〜金の各曜日をクリアすると上の数字が判明！下の枠に各曜日の数字を入力しよう。</p>
+    <div class="day-vault-grid" id="dayVaultGrid"></div>
+    <button class="btn-unlock" onclick="unlockReward()">🔓 イラストを解放する</button>
+    <div id="rewardArea"></div>
+  </section>
+
+  <h2 class="section-title" id="missionSectionTitle">📅 今週のミッション（当日限定）</h2>
+  <div id="currentWeekList"></div>
+
+  <h2 class="section-title">📚 バックナンバー（公開から2週間後に解放）</h2>
+  <div class="archive-list" id="archiveList"></div>
+</div>
+
+<div class="modal-overlay" id="congratsModal">
+  <div class="modal-content">
+    <div class="modal-title" id="congratsTitle">🎉 正解！おめでとう！ 🎉</div>
+    <div class="modal-subtitle" id="congratsSubtitle">今日の数字を手に入れたよ！</div>
+    <img src="" id="congratsImg" class="modal-img" alt="おめでとう" />
+    <br />
+    <button class="modal-close-btn" onclick="closeModal()">OK！</button>
+  </div>
+</div>
+
+<script>
+  document.write('<script src="data.js?v=' + new Date().toISOString().slice(0, 13) + '"><\/script>');
+</script>
+
+<script>
+function formatDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getTodayStr() { return formatDate(new Date()); }
+
+function getTargetMondayStr(todayStr) {
+  const d = new Date(todayStr + "T00:00:00");
+  const dayOfWeek = d.getDay();
+  if (dayOfWeek === 6) d.setDate(d.getDate() + 2);
+  else if (dayOfWeek === 0) d.setDate(d.getDate() + 1);
+  else d.setDate(d.getDate() - (dayOfWeek - 1));
+  return formatDate(d);
+}
+
+function getWeekDates(mondayStr) {
+  const dates = [];
+  const base = new Date(mondayStr + "T00:00:00");
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(base);
+    d.setDate(base.getDate() + i);
+    dates.push(formatDate(d));
+  }
+  return dates;
+}
+
+function getDiffDays(targetDateStr, todayStr) {
+  const t1 = new Date(targetDateStr + "T00:00:00");
+  const t2 = new Date(todayStr + "T00:00:00");
+  return Math.floor((t2 - t1) / (1000 * 60 * 60 * 24));
+}
+
+function addDaysStr(dateStr, days) {
+  const d = new Date(dateStr + "T00:00:00");
+  d.setDate(d.getDate() + days);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+function getClearedDates(weekId) {
+  try { return JSON.parse(localStorage.getItem("rika5min_cleared_" + weekId)) || []; }
+  catch { return []; }
+}
+
+function saveClearedDate(weekId, dateStr) {
+  const list = getClearedDates(weekId);
+  if (!list.includes(dateStr)) {
+    list.push(dateStr);
+    localStorage.setItem("rika5min_cleared_" + weekId, JSON.stringify(list));
+  }
+}
+
+let activeMondayStr = "";
+let activeWeekItems = [];
+let activeRewardConfig = null;
+
+function render() {
+  if (typeof WEEKLY_REWARDS === "undefined" || typeof PROBLEMS === "undefined") {
+    document.getElementById("todayDisplay").textContent = "⚠️ data.js の読み込みに失敗しました";
+    return;
+  }
+
+  const todayStr = getTodayStr();
+  const dayOfWeek = new Date(todayStr + "T00:00:00").getDay();
+  const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+
+  activeMondayStr = getTargetMondayStr(todayStr);
+  const targetWeekDates = getWeekDates(activeMondayStr);
+
+  activeWeekItems = PROBLEMS
+    .filter(p => targetWeekDates.includes(p.date))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  activeRewardConfig = WEEKLY_REWARDS[activeMondayStr] || {
+    themeTitle: `${activeMondayStr.slice(5).replace("-", "/")} 週の理科ミッション`,
+    imageUrl: "",
+    imageTitle: "今週の黒猫×化学イラスト",
+    downloadFilename: `kuroneko_${activeMondayStr}.png`
+  };
+
+  document.getElementById("todayDisplay").textContent = `今日の日付：${todayStr.replace(/-/g, "/")}`;
+  document.getElementById("weekThemeTitle").textContent = `🔮 ${activeRewardConfig.themeTitle} のシークレットコード`;
+  document.getElementById("missionSectionTitle").textContent = isWeekend
+    ? "📅 来週のミッション予告（月曜からスタート！）"
+    : "📅 今週のミッション（当日限定）";
+
+  const cleared = getClearedDates(activeMondayStr);
+
+  const gridEl = document.getElementById("dayVaultGrid");
+  gridEl.innerHTML = "";
+
+  if (activeWeekItems.length === 0) {
+    gridEl.style.display = "block";
+    gridEl.innerHTML = `<p style="font-size:0.85rem; color:#94a3b8;">今週の問題は準備中です。</p>`;
+  } else {
+    gridEl.style.display = "grid";
+    activeWeekItems.forEach((item, idx) => {
+      const isCleared = cleared.includes(item.date);
+      const col = document.createElement("div");
+      col.className = "day-vault-col" + (isCleared ? " cleared" : "");
+      col.innerHTML = `
+        <span class="day-pill">${item.dayLabel}曜</span>
+        <div class="revealed-num">${isCleared ? item.digit : "?"}</div>
+        <span class="pin-label-mini">▼入力</span>
+        <input type="text" class="pin-digit-input" id="pin-digit-${idx}" maxlength="1" inputmode="numeric" placeholder="･" />
+      `;
+      gridEl.appendChild(col);
+    });
+    setupPinAutoAdvance();
+  }
+
+  if (localStorage.getItem("rika5min_reward_" + activeMondayStr) === "true") {
+    showRewardImage();
+  } else {
+    document.getElementById("rewardArea").innerHTML = "";
+  }
+
+  const weekListEl = document.getElementById("currentWeekList");
+  weekListEl.innerHTML = "";
+  if (activeWeekItems.length === 0) {
+    weekListEl.innerHTML = `<p class="empty-msg">現在公開予定のミッションはありません。</p>`;
+  } else {
+    activeWeekItems.forEach(item => {
+      const diff = getDiffDays(item.date, todayStr);
+      const isCleared = cleared.includes(item.date);
+      const card = document.createElement("div");
+      card.className = "card" + (diff === 0 ? " is-today" : "");
+
+      let statusHtml = "";
+      let actionHtml = "";
+
+      if (diff === 0) {
+        statusHtml = isCleared
+          ? `<span class="status-tag tag-cleared">✅ クリア済！</span>`
+          : `<span class="status-tag tag-today">🔥 本日限定公開中</span>`;
+
+        actionHtml = `
+          <a href="${item.pdfUrl}" target="_blank" rel="noopener" class="btn btn-primary">📄 今日の問題PDFを開く</a>
+          ${!isCleared ? `
+            <div class="pass-area">
+              <input type="text" id="input-${item.date}" maxlength="1" inputmode="numeric" placeholder="数字1桁を入力" />
+              <button class="btn-check" onclick="checkAnswer('${item.date}', '${item.answer}')">答え合わせ</button>
+            </div>
+          ` : `<p style="margin-top:10px; font-size:0.88rem; color:#059669; font-weight:bold;">✨ ${item.dayLabel}曜の数字「${item.digit}」をゲットしました！</p>`}
+        `;
+      } else if (diff < 0) {
+        statusHtml = `<span class="status-tag tag-future">⏳ ${item.date.slice(5).replace("-", "/")} 公開予定</span>`;
+        actionHtml = `<span class="btn btn-disabled">まだ開けません</span>`;
+      } else {
+        const archiveOpenDate = addDaysStr(item.date, 14);
+        statusHtml = `<span class="status-tag tag-closed">🔒 当日公開終了</span>`;
+        actionHtml = `
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <a href="${item.answerPdfUrl || '#'}" target="_blank" rel="noopener" class="btn btn-secondary">📄 解答・解説を見る</a>
+            <span style="font-size:0.75rem; color:var(--muted);">※問題は ${archiveOpenDate} にバックナンバー公開されます</span>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="card-date">${item.date.slice(5).replace("-", "/")}（${item.dayLabel}）</span>
+          ${statusHtml}
+        </div>
+        <div class="card-title">${item.title}</div>
+        ${actionHtml}
+      `;
+      weekListEl.appendChild(card);
+    });
+  }
+
+  const archiveEl = document.getElementById("archiveList");
+  archiveEl.innerHTML = "";
+  const archiveItems = PROBLEMS
+    .filter(p => getDiffDays(p.date, todayStr) >= 14)
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  if (archiveItems.length === 0) {
+    archiveEl.innerHTML = `<p class="empty-msg">現在公開中のバックナンバーはまだありません（出題から2週間後に自動でここに並びます）。</p>`;
+  } else {
+    archiveItems.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "archive-item";
+      div.innerHTML = `
+        <div>
+          <div class="archive-meta">${item.date.replace(/-/g, "/")}（${item.dayLabel}）出題分</div>
+          <div class="archive-title">${item.title}</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <a href="${item.pdfUrl}" target="_blank" rel="noopener" class="btn btn-archive">📄 問題</a>
+          <a href="${item.answerPdfUrl || '#'}" target="_blank" rel="noopener" class="btn btn-archive">📄 解説</a>
+        </div>
+      `;
+      archiveEl.appendChild(div);
+    });
+  }
+}
+
+function setupPinAutoAdvance() {
+  const inputs = Array.from(document.querySelectorAll(".pin-digit-input"));
+  inputs.forEach((inp, idx) => {
+    inp.addEventListener("input", () => {
+      const normalized = inp.value
+        .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/[^0-9]/g, "");
+      inp.value = normalized.slice(0, 1);
+      if (inp.value && idx < inputs.length - 1) inputs[idx + 1].focus();
+    });
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace" && !inp.value && idx > 0) inputs[idx - 1].focus();
+      else if (e.key === "Enter") unlockReward();
+    });
+  });
+}
+
+function checkAnswer(dateStr, correctAns) {
+  const input = document.getElementById("input-" + dateStr);
+  if (!input) return;
+  const userVal = input.value.trim().replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+  const targetVal = correctAns.trim().replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+
+  if (userVal === targetVal) {
+    saveClearedDate(activeMondayStr, dateStr);
+    showCongratsPopup();
+    render();
+  } else {
+    alert("❌ おしい！もう一度PDFの問題を確かめてみよう。");
+  }
+}
+
+function showCongratsPopup() {
+  const modal = document.getElementById("congratsModal");
+  const title = document.getElementById("congratsTitle");
+  const subtitle = document.getElementById("congratsSubtitle");
+  const img = document.getElementById("congratsImg");
+
+  const isSuperRare = Math.random() < CONGRATS_IMAGES.rareProbability;
+  if (isSuperRare) {
+    title.innerHTML = "✨🎉 とてもおめでとう！！！ 🎉✨";
+    subtitle.innerHTML = "超ラッキー！レアな黒猫お祝いスタンプだよ！";
+    img.src = CONGRATS_IMAGES.superRare;
+  } else {
+    title.innerHTML = "🎉 正解！おめでとう！ 🎉";
+    subtitle.innerHTML = "今日の数字をゲットしたよ！明日もがんばろう！";
+    img.src = CONGRATS_IMAGES.normal;
+  }
+  modal.style.display = "flex";
+}
+
+function closeModal() { document.getElementById("congratsModal").style.display = "none"; }
+
+function unlockReward() {
+  const inputs = Array.from(document.querySelectorAll(".pin-digit-input"));
+  const entered = inputs.map(inp => inp.value.trim()).join("");
+  const correctPin = activeWeekItems.map(p => p.digit).join("");
+
+  if (entered.length < activeWeekItems.length) {
+    alert("🔒 月曜〜金曜の5つの枠すべてに数字を入れてね！");
+    return;
+  }
+  if (correctPin.length === 5 && entered === correctPin) {
+    localStorage.setItem("rika5min_reward_" + activeMondayStr, "true");
+    showRewardImage();
+  } else {
+    alert("🔒 数字が違うようです！各曜日の数字を確かめて入力してね。");
+  }
+}
+
+function showRewardImage() {
+  const area = document.getElementById("rewardArea");
+  area.innerHTML = `
+    <div class="reward-reveal">
+      <div style="font-weight:bold; color:#fbbf24; font-size:0.95rem;">🎉 コンプリートおめでとう！</div>
+      <div style="font-size:0.85rem; margin-top:2px;">${activeRewardConfig.imageTitle}</div>
+      <img src="${activeRewardConfig.imageUrl}" alt="${activeRewardConfig.imageTitle}" />
+      <br />
+      <a href="${activeRewardConfig.imageUrl}" download="${activeRewardConfig.downloadFilename}" class="btn-download">⬇️ 画像を保存する</a>
+    </div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
