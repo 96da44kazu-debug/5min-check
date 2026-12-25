@@ -3,38 +3,36 @@
 // =========================================================================
 
 // ① 週ごとのテーマ＆ご褒美画像設定（キーは「その週の月曜日の日付 YYYY-MM-DD」）
-const WEEKLY_REWARDS = {
-  "2026-12-21": {
+"2026-12-21": {
     themeTitle: "第1回 中1生物・顕微鏡と花のつくりウィーク",
-    imageUrl: "rewards/week1_kuroneko_microscope_4819.png",
+    imageUrl: "rewards/week1_kuroneko_microscope_4819.jpeg",
     imageTitle: "第1週限定：顕微鏡とアブラナを調べる黒猫博士",
-    downloadFilename: "kuroneko_science_20261221.png"
+    downloadFilename: "kuroneko_science_20261221.jpeg"
   },
-"2026-12-28": {
+  "2026-12-28": {
     themeTitle: "第2回 中1生物・葉と光合成ウィーク",
-    imageUrl: "rewards/week2_kuroneko_leaf_7294.png",
+    imageUrl: "rewards/week2_kuroneko_leaf_7294.jpeg",
     imageTitle: "第2週限定：光合成と葉脈を調べる黒猫博士",
-    downloadFilename: "kuroneko_science_20261228.png"
+    downloadFilename: "kuroneko_science_20261228.jpeg"
   },
-"2027-01-04": {
+  "2027-01-04": {
     themeTitle: "第3回 中1生物・シダ・コケと植物分類マスターウィーク",
-    imageUrl: "rewards/week3_kuroneko_fern_5831.png",
+    imageUrl: "rewards/week3_kuroneko_fern_5831.jpeg",
     imageTitle: "第3週限定：シダとコケの胞子を調べる黒猫博士",
-    downloadFilename: "kuroneko_science_20270104.png"
+    downloadFilename: "kuroneko_science_20270104.jpeg"
   },
-"2027-01-11": {
+  "2027-01-11": {
     themeTitle: "第4回 中1化学・物質の性質と密度マスターウィーク",
-    imageUrl: "rewards/week4_kuroneko_density_3912.png",
+    imageUrl: "rewards/week4_kuroneko_density_3912.jpeg",
     imageTitle: "第4週限定：天秤とメスシリンダーで密度を測る黒猫博士",
-    downloadFilename: "kuroneko_science_20270111.png"
+    downloadFilename: "kuroneko_science_20270111.jpeg"
   },
 };
-
 // ② お祝いポップアップ画像の設定（初回設定のみでOK）
 const CONGRATS_IMAGES = {
-  normal: "rewards/congrats_normal.png",           // 通常おめでとう
-  superRare: "rewards/congrats_super_rare.png",   // とてもおめでとう（激レア）
-  rareProbability: 0.15                           // 15% の確率で激レア出現
+  normal: "rewards/congrats_normal.jpeg",           // 通常おめでとう
+  superRare: "rewards/congrats_super_rare.jpeg",   // とてもおめでとう（激レア）
+  rareProbability: 0.15
 };
 
 // ③ 問題一覧（過去分を消さず、そのまま下に5日分ずつ追加していくだけ！）
